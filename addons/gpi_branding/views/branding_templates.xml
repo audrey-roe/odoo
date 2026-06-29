@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Browser tab title default + favicon (server-rendered layout) -->
+    <template id="brand_layout" inherit_id="web.layout">
+        <xpath expr="//title" position="replace">
+            <title t-esc="title or 'GPI'"/>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or '/gpi_branding/static/src/img/favicon.ico'</attribute>
+        </xpath>
+    </template>
+
+    <!-- Backend PWA theme colour + apple-touch-icon -->
+    <template id="brand_webclient_bootstrap" inherit_id="web.webclient_bootstrap">
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#1C64F2</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href">/gpi_branding/static/src/img/apple-touch-icon.png</attribute>
+        </xpath>
+    </template>
+
+    <!-- "Powered by Odoo" promotion (portal footer, reports) -> GPI -->
+    <template id="brand_promotion_message" inherit_id="web.brand_promotion_message">
+        <xpath expr="//t[@t-set='odoo_logo']" position="replace">
+            <t t-set="odoo_logo">
+                <span class="badge text-bg-light">GPI</span>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Login / database-manager footer: drop the odoo.com promotion -->
+    <template id="brand_login_layout" inherit_id="web.login_layout">
+        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+            <span class="text-muted">© GPI</span>
+        </xpath>
+    </template>
+
+</odoo>

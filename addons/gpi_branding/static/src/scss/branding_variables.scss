@@ -1,0 +1,9 @@
+// GPI brand palette.
+// Prepended to web._assets_primary_variables so these values are defined
+// before Odoo's `!default` declarations, making them the effective brand colour.
+
+$o-gpi-primary: #1C64F2;   // GPI primary (blue)
+$o-gpi-primary-dark: #174EBF;
+
+$o-brand-odoo: $o-gpi-primary;
+$o-brand-primary: $o-gpi-primary;

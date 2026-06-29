@@ -1,0 +1,52 @@
+# GPI / Odoo reverse proxy.
+# Replace the site address with your domain (and remove `tls internal` for a
+# public domain - Caddy will auto-provision Let's Encrypt certificates).
+#
+#   - HTTP  -> odoo:8069
+#   - WS    -> odoo:8072 (websocket / longpolling, multi-worker mode)
+#
+# Set DOMAIN in .env (defaults to localhost with a self-signed cert).
+
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Long-lived websocket connections (Odoo bus: chat, live notifications).
+	@websocket path /websocket /longpolling/*
+	handle @websocket {
+		reverse_proxy odoo:8072 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Everything else -> Odoo HTTP.
+	handle {
+		reverse_proxy odoo:8069 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	header {
+		X-Frame-Options "SAMEORIGIN"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Cache Odoo's hashed static assets aggressively.
+	@assets path /web/assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# Use a locally-trusted cert for localhost. DELETE this line for a real
+	# public domain so Caddy fetches a Let's Encrypt certificate automatically.
+	tls internal
+
+	log {
+		output stdout
+		format json
+	}
+}

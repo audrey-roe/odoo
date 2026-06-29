@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16
+    container_name: gpi-db
+    environment:
+      POSTGRES_USER: ${DB_USER:-odoo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-odoo}
+      POSTGRES_DB: ${DB_NAME:-gpi}
+    volumes:
+      - gpi-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - gpi-odoo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gpi-odoo:19.0
+    container_name: gpi-odoo
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+    volumes:
+      - gpi-odoo-data:/var/lib/odoo
+      # Live-edit the white-label module without rebuilding the image:
+      - ./addons/gpi_branding:/opt/odoo/addons/gpi_branding
+    restart: unless-stopped
+    networks:
+      - gpi-odoo
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8069/web/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  adminer:
+    image: adminer
+    container_name: gpi-adminer
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    restart: unless-stopped
+    networks:
+      - gpi-odoo
+
+volumes:
+  gpi-db-data:
+  gpi-odoo-data:
+
+networks:
+  gpi-odoo:

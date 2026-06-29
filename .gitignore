@@ -42,6 +42,12 @@ package-lock.json
 package.json
 .husky
 
+# GPI white-label docker stack: track templates, keep real secrets out
+!.dockerignore
+!.env.example
+!.python-version
+.env
+
 # various virtualenv
 /bin/
 /build/

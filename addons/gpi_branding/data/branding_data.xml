@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate: applied on install only, so tenants can customise afterwards
+         without module upgrades resetting their values. -->
+    <data noupdate="1">
+
+        <!-- Default company identity: GPI logo (shown on login, reports, portal) -->
+        <record id="base.main_company" model="res.company">
+            <field name="name">GPI</field>
+            <field name="logo" type="base64" file="gpi_branding/static/src/img/gpi_logo.png"/>
+        </record>
+
+        <!-- In-app Help/Support link target (read by ir_http.session_info) -->
+        <record id="param_support_url" model="ir.config_parameter">
+            <field name="key">gpi_branding.support_url</field>
+            <field name="value">https://www.gpi.com/support</field>
+        </record>
+
+        <!-- Installable-app (PWA) name shown when added to a home screen -->
+        <record id="param_web_app_name" model="ir.config_parameter">
+            <field name="key">web.web_app_name</field>
+            <field name="value">GPI</field>
+        </record>
+
+    </data>
+</odoo>
