@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-odoo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - odoo-db:/var/lib/postgresql/data/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-odoo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    image: odoo:19.0
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: ${DB_HOST:-postgres}
+      PORT: ${DB_PORT:-5432}
+      USER: ${DB_USER:-odoo}
+      PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - odoo-addons:/mnt/extra-addons
+      - odoo-config:/etc/odoo
+
+  nginx:
+    image: nginx:alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.staging.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./letsencrypt:/etc/letsencrypt
+      - ./www:/var/www/certbot
+    depends_on:
+      - odoo
+
+volumes:
+  odoo-db:
+  odoo-data:
+  odoo-addons:
+  odoo-config:
